@@ -1,10 +1,12 @@
 server.port: 8084
 
 spring:
-  # so o parametro compartilhado: o endereco do auth server e o mesmo para todos os servicos
   config:
     import:
-      - aws-parameterstore:/config/algashop/shared?prefix=shared.params
+      # nenhum import e "optional:": sem o segredo ou o parametro, o servico nao sobe
+      - aws-parameterstore:/config/algashop/shared?prefix=shared.params # auth server e Eureka, iguais para todos
+      - aws-secretsmanager:/secret/algashop/notifications/database?prefix=notifications.secrets.datasource. # username/password (segredo proprio, nao o do Connect)
+      - aws-parameterstore:/config/algashop/notifications?prefix=notifications.params # o que muda por ambiente e nao e sensivel
   cloud:
     aws:
       region:
@@ -14,16 +16,16 @@ spring:
         access-key: LSIAQAAAAAAVNCBMPNSG
         secret-key: test
   datasource:
-    url: jdbc:postgresql://localhost:5433/notifications
-    username: postgres
-    password: postgres
+    url: ${notifications.params.datasource.url}
+    username: ${notifications.secrets.datasource.username}
+    password: ${notifications.secrets.datasource.password}
   jpa:
-    show-sql: true
+    show-sql: ${notifications.params.jpa.show-sql}
   flyway:
     locations: classpath:db/migration,classpath:db/testdata
   mail:
-    host: localhost
-    port: 1025
+    host: ${notifications.params.mail.host}
+    port: ${notifications.params.mail.port}
   security:
     oauth2:
       resourceserver:
@@ -76,7 +78,7 @@ eureka:
 algashop:
   notifications:
     mail:
-      from: no-reply@algashop.local
+      from: ${notifications.params.mail.from}
   integrations:
     # fonte unica do endereco do auth server, igual aos outros servicos
     authorization-server.url: ${shared.params.auth-server-url}

@@ -50,7 +50,8 @@ dependencies {
 	implementation 'com.fasterxml.uuid:java-uuid-generator:5.2.0' // UUIDv7 usado para os ids dos templates
 	implementation 'org.springframework.boot:spring-boot-starter-security-oauth2-resource-server' // valida o JWT e exige escopo por endpoint
 	implementation platform("io.awspring.cloud:spring-cloud-aws-dependencies:${springCloudAwsVersion}")
-	implementation 'io.awspring.cloud:spring-cloud-aws-starter-parameter-store' // le o endereco do auth server do Parameter Store (LocalStack)
+	implementation 'io.awspring.cloud:spring-cloud-aws-starter-parameter-store' // le banco, e-mail, auth server e Eureka do Parameter Store (LocalStack)
+	implementation 'io.awspring.cloud:spring-cloud-aws-starter-secrets-manager' // le usuario e senha do banco do Secrets Manager (LocalStack)
 	implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-client' // registra o servico no Eureka com o nome NOTIFICATIONS
 	implementation 'org.springframework.boot:spring-boot-starter-kafka' // consome notifications.email.commands e publica na DLT
 
